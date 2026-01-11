@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Männliche Hure oder Pure</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font-family: Arial, sans-serif; background:#f2f2f2; padding:20px; }
+  .card {
+    background:#fff; padding:24px; border-radius:16px; max-width:580px; margin:auto;
+    box-shadow:0 10px 20px rgba(0,0,0,0.10);
+  }
+  h1 { text-align:center; margin: 0 0 6px 0; font-size:22px; }
+  .muted { text-align:center; color:#555; font-size:13px; margin: 0 0 16px 0; line-height:1.35; }
+  label { display:block; margin-top:14px; font-weight:700; }
+  input {
+    width:100%; padding:12px; margin-top:8px; border-radius:10px; border:1px solid #ccc;
+    font-size:16px; box-sizing:border-box;
+  }
+  button {
+    width:100%; padding:14px; border:none; border-radius:12px;
+    background:#111; color:white; font-size:18px; margin-top:18px; cursor:pointer;
+  }
+  button:active { transform: translateY(1px); }
+  .result {
+    margin-top:18px; padding:16px; border-radius:14px;
+    background:#fafafa; border:1px solid #ddd; display:none;
+  }
+  .score { text-align:center; font-size:32px; font-weight:900; margin: 2px 0 10px 0; }
+  .bar { height:10px; background:#e9e9e9; border-radius:999px; overflow:hidden; }
+  .bar > div { height:100%; width:0%; background:#111; }
+  .tier { text-align:center; font-weight:900; margin-top:10px; letter-spacing:0.3px; }
+  .roast { font-size:14px; line-height:1.45; margin-top:10px; color:#111; }
+  .psy {
+    margin-top:12px; padding:12px; border-radius:12px; background:#fff; border:1px solid #e6e6e6;
+    font-size:13px; line-height:1.45; color:#222;
+  }
+  .hint { font-size:12px; color:#666; margin-top:10px; }
+</style>
+</head>
+
+<body>
+<div class="card">
+  <h1>🔥 Männliche Hure oder Pure 🔥</h1>
+  <div class="muted">
+    Satire. Mild beleidigend, dann kurz psychologisch eingeordnet. Ergebnis: 1–100%.
+  </div>
+
+  <label>Wie viele Beziehungen hattest du?</label>
+  <input id="rel" type="number" min="0" placeholder="z. B. 2">
+
+  <label>One-Night-Stands in den letzten 2 Jahren?</label>
+  <input id="ons" type="number" min="0" placeholder="z. B. 3">
+
+  <label>Wie viele Menschen hast du geküsst?</label>
+  <input id="kiss" type="number" min="0" placeholder="z. B. 12">
+
+  <label>Wie viele Menschen hast du gedatet ohne echtes Interesse?</label>
+  <input id="fake" type="number" min="0" placeholder="z. B. 5">
+
+  <button onclick="calc()">Auswerten</button>
+
+  <div id="result" class="result">
+    <div class="score" id="scoreLine">—%</div>
+    <div class="bar"><div id="barFill"></div></div>
+    <div class="tier" id="tierLine"></div>
+    <div class="roast" id="roastLine"></div>
+    <div class="psy" id="psyLine"></div>
+    <div class="hint" id="hintLine"></div>
+  </div>
+</div>
+
+<script>
+  // ---------- Helpers ----------
+  function clamp(x){ return Math.max(1, Math.min(100, x)); }
+  function toNonNegInt(v){
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+  }
+
+  // ---------- Scoring (deine Regeln) ----------
+  function relScore(n){
+    if(n === 0) return 0;
+    if(n === 1 || n === 2) return -10;
+    if(n === 3) return 30;
+    return 30 + (n - 3) * 10;
+  }
+  function onsScore(o){
+    if(o <= 0) return 0;
+    if(o === 1) return 6;
+    if(o === 2) return 12;
+    if(o <= 4) return 18;
+    if(o <= 7) return 24;
+    return 30;
+  }
+  // Geküsst: ab 4 Personen +10%
+  function kissScore(k){
+    if(k <= 3) return 0;
+    if(k <= 6) return 10;
+    if(k <= 10) return 15;
+    if(k <= 20) return 20;
+    if(k <= 40) return 25;
+    return 30;
+  }
+  // Gedatet ohne echtes Interesse: höher/strenger
+  function fakeScore(f){
+    if(f <= 0) return 0;
+    if(f === 1) return 8;
+    if(f <= 3) return 15;
+    if(f <= 6) return 25;
+    if(f <= 10) return 32;
+    if(f <= 15) return 36;
+    return 40;
+  }
+
+  function percent(rel, ons, kiss, fake){
+    const raw = relScore(rel) + onsScore(ons) + kissScore(kiss) + fakeScore(fake);
+    return clamp(raw);
+  }
+
+  // ---------- Output Text: Roast + Psychology ----------
+  function pack(p){
+    if(p < 20){
+      return {
+        tier: "PURE",
+        roast:
+          "Du bist stabil. Nicht perfekt, aber du machst wenigstens nicht aus Dating ein Ego-Projekt. " +
+          "Kurz: seltene Spezies – Gratulation, du emotionaler Erwachsener.",
+        psy:
+          "Psychologisch (locker): Du wirkst eher bindungsfähig und wenig getrieben von Validierung. " +
+          "Nähe ist für dich kein Kontrollinstrument, sondern etwas, das du aushältst.",
+        hint:
+          "Wenn du flirtest, dann bitte mit Absicht – nicht aus Langeweile. Das ist dein Cheatcode."
+      };
+    }
+    if(p < 40){
+      return {
+        tier: "FAST PURE",
+        roast:
+          "Du flirtest wie ein Nebenjob, aber du bist noch nicht komplett verloren. " +
+          "Manchmal klingt’s bei dir nach: „Ich guck nur mal“ – und dann guckst du sehr lange.",
+        psy:
+          "Psychologisch (locker): Leichtes Bedürfnis nach Bestätigung, aber noch gute Selbstkontrolle. " +
+          "Du willst gemocht werden – entscheidend ist, ob du dabei ehrlich bleibst.",
+        hint:
+          "Pro-Tipp: Sag früher, was du willst. Dann musst du später keine Ausreden managen."
+      };
+    }
+    if(p < 60){
+      return {
+        tier: "SITUATIONSHIP-ARCHITEKT",
+        roast:
+          "Du baust emotionale Grauzonen wie ein Bauleiter ohne Baugenehmigung. " +
+          "Gerade genug Nähe, damit’s bleibt – gerade genug Distanz, damit du nie liefern musst.",
+        psy:
+          "Psychologisch (locker): Ambivalente Bindungsdynamik – Nähe ist reizvoll, aber auch bedrohlich. " +
+          "Daher: Türen offenhalten statt entscheiden. Kurzfristig bequem, langfristig stressig.",
+        hint:
+          "Mach eine Entscheidung, bevor dein Verhalten sie für dich trifft. Verantwortung ist sexy."
+      };
+    }
+    if(p < 80){
+      return {
+        tier: "CERTIFIED PLAYER",
+        roast:
+          "Du sammelst Kontakte wie Bonuspunkte. Du willst Begehrtheit – aber nicht die Arbeit, die Nähe kostet. " +
+          "Du bist nicht ‚mysteriös‘, du bist einfach unverbindlich mit Branding.",
+        psy:
+          "Psychologisch (locker): Starkes Validierungs-/Statusmotiv, gekoppelt an geringe Frustrationstoleranz für Bindung. " +
+          "Wenn’s ernst wird, springt dein System auf Selbstschutz: Distanz, Witz, Ausweichen.",
+        hint:
+          "Wenn du Freiheit willst: fair. Dann kommuniziere’s, statt Menschen im Unklaren zu halten."
+      };
+    }
+    return {
+      tier: "MÄNNLICHE HURE",
+      roast:
+        "Du datest wie ein Online-Shop: viel in den Warenkorb, nichts wirklich gekauft. " +
+        "Du willst Aufmerksamkeit, Körper, Dopamin – aber Commitment macht dir plötzlich „Kopfschmerzen“.",
+      psy:
+        "Psychologisch (locker): Nähe wird bei dir eher zur Selbstwertregulation genutzt als zur Verbindung. " +
+        "Hohe Reizsuche + geringe Bereitschaft, emotionale Konsequenzen zu tragen. Das wirkt souverän – ist oft Vermeidung.",
+      hint:
+        "Wenn du wirklich ‚High Value‘ sein willst: Konsistenz, Respekt, Klarheit. Nicht nur Auswahl."
+    };
+  }
+
+  // ---------- Main ----------
+  function calc(){
+    const rel = toNonNegInt(document.getElementById("rel").value);
+    const ons = toNonNegInt(document.getElementById("ons").value);
+    const kiss = toNonNegInt(document.getElementById("kiss").value);
+    const fake = toNonNegInt(document.getElementById("fake").value);
+
+    const p = percent(rel, ons, kiss, fake);
+    const t = pack(p);
+
+    document.getElementById("scoreLine").textContent = `${p}%`;
+    document.getElementById("barFill").style.width = `${p}%`;
+    document.getElementById("tierLine").textContent = t.tier;
+    document.getElementById("roastLine").textContent = t.roast;
+    document.getElementById("psyLine").textContent = t.psy;
+    document.getElementById("hintLine").textContent = t.hint;
+
+    document.getElementById("result").style.display = "block";
+  }
+</script>
+</body>
+</html>
